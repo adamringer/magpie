@@ -19,7 +19,8 @@ def main():
     t.read_until(MARKER, timeout=10)
     for cmd in sys.argv[1:]:
         t.write(cmd.encode() + b"\n")
-        out = t.read_until(MARKER, timeout=30).decode(errors="replace")
+        # Telnet sends CRLF; strip the CRs so the output is safe to use as data.
+        out = t.read_until(MARKER, timeout=30).decode(errors="replace").replace("\r", "")
         # Drop the echoed command line and the trailing prompt.
         body = out.split("\n", 1)[1] if "\n" in out else ""
         print(f"### {cmd}\n{body.removesuffix(MARKER.decode()).rstrip()}\n")
